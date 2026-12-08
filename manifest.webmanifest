@@ -1,0 +1,18 @@
+{
+  "name": "Ministério Ágape",
+  "short_name": "Ágape",
+  "version": "10.0.0",
+  "description": "Aplicativo da Igreja Evangélica de Jesus Cristo – Ministério Ágape",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f3ed",
+  "theme_color": "#28170d",
+  "icons": [
+    {
+      "src": "assets/logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}

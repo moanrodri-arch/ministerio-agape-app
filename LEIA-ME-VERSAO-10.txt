@@ -1,0 +1,31 @@
+MINISTÉRIO ÁGAPE — VERSÃO 10
+
+NOVIDADES
+- Novo menu Registros dos cultos, na tela inicial e na navegação inferior.
+- Pastor e secretário podem enviar fotos e vídeos em lote pelo Painel da liderança > Registros.
+- Cada registro recebe nome do culto/evento, data e descrição opcional.
+- Membros e visitantes podem visualizar fotos, assistir aos vídeos e baixar os arquivos publicados.
+- Os atalhos Programação de sábado, Culto de quarta e Culto de domingo passam a exibir as escalas cadastradas em service_scales, além das programações cadastradas no painel.
+- Mantido o painel da liderança e as funcionalidades anteriores.
+
+ATUALIZAÇÃO DO BANCO — OBRIGATÓRIA
+1. Abra o projeto Supabase já conectado ao aplicativo.
+2. Entre em SQL Editor.
+3. Abra e execute o arquivo supabase_v10_registros.sql.
+4. O script cria public.public_programs se ela ainda não existir, configura a leitura pública das escalas e cria a tabela/bucket/políticas da galeria.
+5. O script não apaga as escalas nem as programações existentes.
+6. Não compartilhe a chave privada/service_role. O config.js contém a chave publicável do projeto.
+
+PUBLICAÇÃO
+1. Extraia o ZIP mantendo a pasta agape_v10 e os arquivos/assets.
+2. Publique o conteúdo da pasta agape_v10 no mesmo projeto Vercel que hospeda o aplicativo.
+3. Após a implantação, feche e abra o aplicativo no iPhone ou atualize a página para carregar o cache novo.
+4. Entre com uma conta cujo perfil tenha role 'pastor' ou 'secretario'.
+5. Para publicar fotos/vídeos: Conta > Painel da liderança > Registros.
+6. Os membros acessam Registros pela tela inicial ou pela navegação inferior.
+
+OBSERVAÇÕES
+- Limite configurado no bucket: 100 MB por arquivo.
+- Tipos aceitos no bucket: imagens JPEG, PNG, WebP, GIF, HEIC e vídeos MP4, MOV/QuickTime, WebM e 3GPP.
+- A galeria só mostra registros publicados.
+- A publicação do pacote e a execução do SQL não são realizadas automaticamente por este ZIP.
