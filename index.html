@@ -1,114 +1,407 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#211208">
+<meta name="description" content="Aplicativo do Ministério Ágape">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Ministério Ágape</title>
+<style>
+:root{--bg:#f7f3ed;--paper:#fffdfa;--ink:#24180f;--brown:#28170d;--gold:#e99522;--muted:#77736d;--line:#eadfce;--red:#a43d2c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:86px}
+header{background:linear-gradient(130deg,#100905,#4b260e 70%,#8b4b12);color:white;padding:22px 20px 27px;border-radius:0 0 26px 26px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:13px;padding:3px}.brand strong{color:#ffc45c;letter-spacing:.1em;font-size:13px}.brand small{display:block;color:#e8d9c9;font-size:11px}.hero{margin-top:23px}.hero small{color:#ffc45c;font-weight:800;letter-spacing:.14em}.hero h1{font-size:28px;line-height:1.12;margin:8px 0}.hero p{margin:0;color:#eadfd4;font-size:13px}
+main{padding:20px 16px}.heading{font-size:20px;color:var(--brown);margin:4px 0 13px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.program-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.program-tile{min-height:112px;padding:12px 8px;text-align:center}.program-tile .ico{font-size:24px}.program-tile b{font-size:13px;line-height:1.25}.program-tile small{display:block;margin-top:5px;font-size:11px}.tile,.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px}.tile{text-align:left;min-height:105px}.tile .ico{font-size:23px;color:var(--gold)}.tile b{display:block;color:var(--brown);margin-top:7px}.tile small{color:var(--muted)}.card{margin:10px 0}.card h3{margin:0 0 5px;color:var(--brown);font-size:16px}.meta{font-size:12px;color:var(--muted);margin-bottom:7px}.btn{border:0;border-radius:11px;background:linear-gradient(120deg,#e99522,#ffc45c);padding:12px 15px;font-weight:750;color:#291707}.btn.alt{background:#fff0dc;border:1px solid #efd4ae}.btn.danger{background:#fae7e2;color:#8c2f20}.btn.full{width:100%}.field{display:block;width:100%;padding:12px;border:1px solid #ddd2c4;border-radius:10px;background:white;margin:6px 0 13px;font:inherit}.label{font-size:12px;font-weight:700;color:#61574d}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);display:flex;justify-content:space-around;background:#fffdfaee;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}.nav button{border:0;background:none;color:#777;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.nav button strong{font-size:20px}.nav button.active{color:#b96812;font-weight:800}.hidden{display:none!important}.notice{background:#fff2df;border-left:3px solid var(--gold);padding:10px;border-radius:8px;margin:10px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{background:#fff0d8;color:#8d4c0b;border-radius:30px;padding:3px 9px;font-size:10px;font-weight:800}.error{background:#fae7e2;color:#8c2f20;padding:10px;border-radius:9px;margin:10px 0}.success{background:#e6f3e9;color:#23653a;padding:10px;border-radius:9px;margin:10px 0}.verse{background:linear-gradient(130deg,#170d07,#60300f);color:#fff;border:0}.verse h3{color:#ffc45c}.verse p{color:#f4e8da}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{border:1px solid var(--line);background:#fff;border-radius:30px;padding:8px 12px}.tabs button.active{background:#3b210f;color:white}.small{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand"><img src="assets/logo.jpg" alt="Ministério Ágape"><div><strong>MINISTÉRIO ÁGAPE</strong><small>Igreja Evangélica de Jesus Cristo</small></div></div>
+  <div class="hero"><small>AMOR QUE TRANSFORMA VIDAS</small><h1>Uma igreja, uma família,<br>um propósito.</h1><p>Bem-vindo à nossa comunidade!</p></div>
+</header>
+<main id="view" aria-live="polite"></main>
+<nav class="nav">
+<button data-page="home" class="active"><strong>⌂</strong>Início</button>
+<button data-page="agenda"><strong>▦</strong>Agenda</button>
+<button data-page="notices"><strong>▤</strong>Avisos</button>
+<button data-page="prayer"><strong>♡</strong>Oração</button>
+<button data-page="scales" id="scalesNav" class="hidden"><strong>▤</strong>Escalas</button>
+<button data-page="records"><strong>▧</strong>Registros</button>
+<button data-page="account"><strong>☰</strong>Conta</button>
+</nav>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./config.js"></script>
+<script>
+(() => {
+  const view = document.getElementById('view');
+  const clientReady = !!(window.supabase && window.AGAPE_CONFIG);
+  const db = clientReady ? window.supabase.createClient(AGAPE_CONFIG.url, AGAPE_CONFIG.publishableKey) : null;
+  let currentUser = null, profile = null, page = 'home', adminTab = 'events';
+  let programFilter = 'saturday';
 
-async function publicPrograms(type) {
-  const title = programTypes[type];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dateFmt = s => s ? new Date(s).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'}) : '';
+  const msg = (text, kind='notice') => `<div class="${kind}">${esc(text)}</div>`;
+  const card = (title, body, meta='') => `<article class="card"><h3>${esc(title)}</h3>${meta?`<div class="meta">${esc(meta)}</div>`:''}${body}</article>`;
+  const role = () => String(profile?.role || '').toLowerCase();
+  const isAdmin = () => ['pastor','secretario'].includes(role());
+  const canViewScales = () => ['pastor','secretario','obreiro'].includes(role());
+  function refreshRoleNav() {
+    document.getElementById('scalesNav')?.classList.toggle('hidden', !canViewScales());
+  }
 
-  view.innerHTML = `
-    <h2 class="heading">${title}</h2>
-    <p class="muted">Programação e escala publicada pela liderança.</p>
-    <div id="programList">${msg('Carregando programação...')}</div>
-  `;
+  async function loadProfile() {
+    currentUser = (await db.auth.getUser()).data.user;
+    profile = null;
+    if (currentUser) {
+      const {data} = await db.from('profiles').select('id,full_name,email,role').eq('id',currentUser.id).maybeSingle();
+      profile = data || null;
+    }
+    refreshRoleNav();
+  }
+  async function getEvents(limit=10) {
+    const {data,error}=await db.from('events').select('id,title,description,event_date,location,published').eq('published',true).order('event_date',{ascending:true}).limit(limit);
+    if(error) throw error; return data||[];
+  }
+  async function getNotices(limit=10) {
+    const {data,error}=await db.from('notices').select('id,title,body,published,created_at').eq('published',true).order('created_at',{ascending:false}).limit(limit);
+    if(error) throw error; return data||[];
+  }
+  function eventCards(rows) {
+    if(!rows.length) return card('Agenda','<p class="muted">Ainda não há eventos publicados.</p>');
+    return rows.map(x=>card(x.title,`<p>${esc(x.description||'')}</p>`,`${dateFmt(x.event_date)}${x.location?' · '+esc(x.location):''}`)).join('');
+  }
+  function noticeCards(rows) {
+    if(!rows.length) return card('Avisos','<p class="muted">Ainda não há avisos publicados.</p>');
+    return rows.map(x=>card(x.title,`<p>${esc(x.body)}</p>`,dateFmt(x.created_at))).join('');
+  }
+  async function home() {
+    view.innerHTML=`<h2 class="heading">Bem-vindo ao Ágape</h2><div class="grid">
+      <button class="tile" onclick="window.agapeGo('agenda')"><div class="ico">▦</div><b>Agenda</b><small>Cultos e eventos</small></button>
+      <button class="tile" onclick="window.agapeGo('notices')"><div class="ico">▤</div><b>Avisos</b><small>Comunicados da igreja</small></button>
+      <button class="tile" onclick="window.agapeGo('prayer')"><div class="ico">♡</div><b>Pedido de oração</b><small>Compartilhe seu pedido</small></button>
+      <button class="tile" onclick="window.agapeGo('account')"><div class="ico">♙</div><b>Área do membro</b><small>Cadastro e liderança</small></button>
+      <button class="tile" onclick="window.agapeGo('records')"><div class="ico">▧</div><b>Registros dos cultos</b><small>Fotos e vídeos anteriores</small></button>
+    </div>
+    <div class="program-grid">
+      <button class="tile program-tile" onclick="window.agapeGo('program-saturday')"><div class="ico">▦</div><b>Programação de sábado</b><small>Programação</small></button>
+      <button class="tile program-tile" onclick="window.agapeGo('program-wednesday')"><div class="ico">▦</div><b>Programação de quarta-feira</b><small>Programação</small></button>
+      <button class="tile program-tile" onclick="window.agapeGo('program-sunday')"><div class="ico">▦</div><b>Programação de domingo</b><small>Programação</small></button>
+    </div><div style="height:15px"></div><article class="card verse"><small>VERSÍCULO DO DIA</small><h3>Seja forte e corajoso!</h3><p>“Não fui eu que lhe ordenei? Seja forte e corajoso!”</p><b>Josué 1:9</b></article><h2 class="heading">Próximos eventos</h2><div id="homeEvents">${msg('Carregando agenda...')}</div><h2 class="heading">Últimos avisos</h2><div id="homeNotices">${msg('Carregando avisos...')}</div>`;
+    try { const [e,n]=await Promise.all([getEvents(3),getNotices(3)]); document.getElementById('homeEvents').innerHTML=eventCards(e); document.getElementById('homeNotices').innerHTML=noticeCards(n); }
+    catch(err){document.getElementById('homeEvents').innerHTML=msg('Não foi possível carregar os conteúdos. Verifique a conexão e as permissões do banco.','error');document.getElementById('homeNotices').innerHTML='';}
+  }
+  async function agenda() { view.innerHTML=`<h2 class="heading">Agenda da igreja</h2><div id="list">${msg('Carregando...')}</div>`; try{document.getElementById('list').innerHTML=eventCards(await getEvents(50));}catch(e){document.getElementById('list').innerHTML=msg('Falha ao carregar a agenda.','error');}}
+  async function notices() { view.innerHTML=`<h2 class="heading">Avisos da igreja</h2><div id="list">${msg('Carregando...')}</div>`; try{document.getElementById('list').innerHTML=noticeCards(await getNotices(50));}catch(e){document.getElementById('list').innerHTML=msg('Falha ao carregar os avisos.','error');}}
+  const programTypes = {saturday:'Programação de sábado',wednesday:'Programação de quarta-feira',sunday:'Programação de domingo'};
+  async function publicPrograms(type) {
+    const title = programTypes[type];
+    view.innerHTML = `<h2 class="heading">${title}</h2><p class="muted">Programação publicada pela liderança.</p><div id="programList">${msg('Carregando programação...')}</div>`;
 
-  const list = document.getElementById('programList');
+    const list = document.getElementById('programList');
+    try {
+      // Consulta as duas fontes separadamente: uma falha não esconde os dados da outra.
+      const [publicResult, scaleResult] = await Promise.all([
+        db.from('public_programs')
+          .select('id,program_date,program_time,title,department,location,observations')
+          .eq('program_type', type)
+          .eq('published', true)
+          .order('program_date', { ascending: true })
+          .limit(100),
+        db.from('service_scales')
+          .select('id,service_date,service_type,theme,department,workers,portaria,direction,preaching,greeting,worship')
+          .eq('service_type', type)
+          .order('service_date', { ascending: true })
+          .limit(100)
+      ]);
 
-  try {
-    // Busca as escalas cadastradas pelo pastor ou secretário
-    const scaleResult = await db
-      .from('service_scales')
-      .select('id,service_date,service_type,theme,department,workers,portaria,direction,preaching,greeting,worship')
-      .eq('service_type', type)
-      .order('service_date', { ascending: true })
-      .limit(100);
+      const publicRows = publicResult.error ? [] : (publicResult.data || []).map(x => ({
+        id: x.id,
+        program_date: x.program_date,
+        program_time: x.program_time,
+        title: x.title,
+        department: x.department,
+        location: x.location,
+        observations: x.observations
+      }));
 
-    if (scaleResult.error) throw scaleResult.error;
+      const scaleRows = scaleResult.error ? [] : (scaleResult.data || []).map(x => ({
+        id: x.id,
+        program_date: x.service_date,
+        program_time: '',
+        title: type === 'saturday'
+          ? 'Programação de sábado'
+          : type === 'sunday'
+            ? 'Programação de domingo'
+            : 'Programação de quarta-feira',
+        department: x.department,
+        location: '',
+        observations: [
+          x.theme && type !== 'sunday' ? `Tema: ${x.theme}` : '',
+          x.workers ? `Obreiros: ${x.workers}` : '',
+          x.portaria ? `Portaria: ${x.portaria}` : '',
+          x.direction ? `Direção: ${x.direction}` : '',
+          x.preaching ? `Pregação: ${x.preaching}` : '',
+          x.greeting ? `Saudação: ${x.greeting}` : '',
+          x.worship ? `Louvor: ${x.worship}` : ''
+        ].filter(Boolean).join(' · ')
+      }));
 
-    // Busca programações públicas separadamente.
-    // Se essa consulta falhar, as escalas continuam aparecendo.
-    const publicResult = await db
-      .from('public_programs')
-      .select('id,program_date,program_time,title,department,location,observations')
-      .eq('program_type', type)
-      .eq('published', true)
-      .order('program_date', { ascending: true })
-      .limit(100);
-
-    const publicRows = publicResult.error
-      ? []
-      : (publicResult.data || []).map(x => ({
-          id: x.id,
-          program_date: x.program_date,
-          program_time: x.program_time,
-          title: x.title,
-          department: x.department,
-          location: x.location,
-          observations: x.observations,
-          source: 'public'
-        }));
-
-    const scaleRows = (scaleResult.data || []).map(x => ({
-      id: x.id,
-      program_date: x.service_date,
-      program_time: '',
-      title: type === 'saturday'
-        ? 'Programação de sábado'
-        : type === 'sunday'
-          ? 'Culto da Família'
-          : 'Culto de quarta-feira',
-      department: x.department,
-      location: '',
-      observations: [
-        x.theme && type !== 'sunday'
-          ? `Tema: ${x.theme}` : '',
-        x.workers ? `Obreiros: ${x.workers}` : '',
-        x.portaria ? `Portaria: ${x.portaria}` : '',
-        x.direction ? `Direção: ${x.direction}` : '',
-        x.preaching ? `Pregação: ${x.preaching}` : '',
-        x.greeting ? `Saudação: ${x.greeting}` : '',
-        x.worship ? `Louvor: ${x.worship}` : ''
-      ].filter(Boolean).join(' · '),
-      source: 'scale'
-    }));
-
-    const data = [...publicRows, ...scaleRows]
-      .sort((a, b) =>
-        String(a.program_date).localeCompare(String(b.program_date))
+      const data = [...publicRows, ...scaleRows].sort((a, b) =>
+        String(a.program_date || '').localeCompare(String(b.program_date || ''))
       );
 
-    if (!data.length) {
-      list.innerHTML = card(
-        title,
-        '<p class="muted">Ainda não há programações cadastradas.</p>'
-      );
+      if (!data.length) {
+        const errors = [publicResult.error, scaleResult.error].filter(Boolean);
+        if (errors.length) {
+          list.innerHTML = msg('Não foi possível carregar a programação: ' + errors.map(e => e.message).join(' | '), 'error');
+        } else {
+          list.innerHTML = card(title, '<p class="muted">Ainda não há programações publicadas.</p>');
+        }
+        return;
+      }
+
+      list.innerHTML = data.map(x => card(
+        x.title,
+        `${x.department ? `<p><b>Departamento:</b> ${esc(x.department)}</p>` : ''}${x.location ? `<p><b>Local:</b> ${esc(x.location)}</p>` : ''}${x.observations ? `<p><b>Informações:</b> ${esc(x.observations)}</p>` : ''}`,
+        `${dateOnly(x.program_date)}${x.program_time ? ' · ' + esc(x.program_time) : ''}`
+      )).join('');
+
+      if (publicResult.error || scaleResult.error) {
+        list.insertAdjacentHTML('beforeend', msg(
+          'Algumas informações podem não ter sido carregadas. ' +
+          [publicResult.error, scaleResult.error].filter(Boolean).map(e => e.message).join(' | '),
+          'notice'
+        ));
+      }
+    } catch (e) {
+      list.innerHTML = msg('Não foi possível carregar a programação. ' + e.message, 'error');
+    }
+  }
+
+  async function records() {
+    view.innerHTML=`<h2 class="heading">Registros dos cultos</h2><p class="muted">Fotos e vídeos dos cultos, festividades e eventos da igreja.</p><div id="recordsList">${msg('Carregando registros...')}</div>`;
+    try {
+      const {data,error}=await db.from('culto_records').select('id,title,description,event_date,file_path,file_name,mime_type,media_type,created_at').eq('published',true).order('event_date',{ascending:false}).limit(200);
+      if(error) throw error;
+      const target=document.getElementById('recordsList');
+      if(!data?.length){target.innerHTML=card('Registros','<p class="muted">Ainda não há fotos ou vídeos publicados.</p>');return;}
+      target.innerHTML=data.map(x=>{
+        const storage=db.storage.from('culto-registros');
+        const {data:asset}=storage.getPublicUrl(x.file_path);
+        const {data:downloadAsset}=storage.getPublicUrl(x.file_path,{download:x.file_name});
+        const url=asset.publicUrl, downloadUrl=downloadAsset.publicUrl;
+        const media=x.media_type==='video'
+          ? `<video controls playsinline preload="metadata" style="width:100%;border-radius:12px;background:#17110c" src="${esc(url)}"></video>`
+          : `<a href="${esc(url)}" target="_blank" rel="noopener"><img src="${esc(url)}" alt="${esc(x.title)}" loading="lazy" style="width:100%;max-height:360px;object-fit:cover;border-radius:12px"></a>`;
+        return `<article class="card"><h3>${esc(x.title)}</h3>${x.description?`<p>${esc(x.description)}</p>`:''}<div class="meta">${dateOnly(x.event_date)} · ${x.media_type==='video'?'Vídeo':'Foto'}</div>${media}<a class="btn full" style="display:block;text-align:center;text-decoration:none;margin-top:10px" href="${esc(downloadUrl)}" target="_blank" rel="noopener">Baixar ${x.media_type==='video'?'vídeo':'foto'}</a></article>`;
+      }).join('');
+    } catch(e) { document.getElementById('recordsList').innerHTML=msg('Não foi possível carregar os registros. '+e.message,'error'); }
+  }
+  function prayer() {
+    view.innerHTML=`<h2 class="heading">Pedido de oração</h2><p class="muted">Entre na sua conta para enviar um pedido à liderança.</p>
+    ${!currentUser?`<button class="btn full" onclick="window.agapeGo('account')">Entrar ou criar conta</button>`:`<form id="prayerForm"><label class="label">Seu pedido</label><textarea class="field" name="request" rows="5" required maxlength="3000" placeholder="Escreva seu pedido de oração..."></textarea><button class="btn full">Enviar pedido</button></form><div id="prayerResult"></div>`}`;
+    const f=document.getElementById('prayerForm'); if(f) f.onsubmit=async ev=>{ev.preventDefault();const text=f.request.value.trim();if(!text)return;const {error}=await db.from('prayer_requests').insert({user_id:currentUser.id,request:text});document.getElementById('prayerResult').innerHTML=error?msg('Não foi possível enviar. '+error.message,'error'):msg('Pedido enviado à liderança. Obrigado por compartilhar.','success');if(!error)f.reset();};
+  }
+  let activeScaleType = 'wednesday';
+  const scaleTypeLabel = t => ({wednesday:'Culto de quarta-feira',sunday:'Culto da Família',saturday:'Programação de sábado'}[t] || t);
+  const dateOnly = s => s ? new Date(s+'T12:00:00').toLocaleDateString('pt-BR') : '';
+  async function scales() {
+    if (!currentUser || !canViewScales()) {
+      view.innerHTML = `<h2 class="heading">Escalas</h2>${msg('Área restrita a obreiros, pastor e secretário.','error')}`;
       return;
     }
-
-    list.innerHTML = data.map(x => {
-      const department = x.department
-        ? `<p><b>Departamento:</b> ${esc(x.department)}</p>`
-        : '';
-
-      const location = x.location
-        ? `<p><b>Local:</b> ${esc(x.location)}</p>`
-        : '';
-
-      const observations = x.observations
-        ? `<p><b>Informações:</b> ${esc(x.observations)}</p>`
-        : '';
-
-      const time = x.program_time
-        ? ` · ${esc(x.program_time)}`
-        : '';
-
-      return card(
-        x.title,
-        `${department}${location}${observations}`,
-        `${dateOnly(x.program_date)}${time}`
-      );
+    view.innerHTML = `<h2 class="heading">Escalas dos cultos</h2>
+      <p class="muted">Escolha o tipo de escala que deseja consultar.</p>
+      <div class="tabs scale-tabs">
+        <button type="button" data-scale-tab="saturday" class="${activeScaleType==='saturday'?'active':''}">Sábado</button>
+        <button type="button" data-scale-tab="wednesday" class="${activeScaleType==='wednesday'?'active':''}">Quarta-feira</button>
+        <button type="button" data-scale-tab="sunday" class="${activeScaleType==='sunday'?'active':''}">Domingo</button>
+      </div>
+      <div id="scaleList">${msg('Carregando escalas...')}</div>`;
+    const {data,error} = await db.from('service_scales').select('id,service_date,service_type,theme,department,workers,portaria,direction,preaching,greeting,worship').order('service_date',{ascending:true}).limit(200);
+    const list = document.getElementById('scaleList');
+    if(error){list.innerHTML=msg('Não foi possível carregar as escalas. '+error.message,'error');return;}
+    document.querySelectorAll('[data-scale-tab]').forEach(tab=>tab.onclick=()=>{
+      activeScaleType=tab.dataset.scaleTab;
+      scales();
+    });
+    if(isAdmin()) {
+      list.insertAdjacentHTML('beforebegin', `<form id="scaleForm" class="card">
+        <h3 id="scaleFormTitle">Adicionar escala</h3>
+        <input type="hidden" name="id" value="">
+        <label class="label">Data</label><input class="field" type="date" name="service_date" required>
+        <label class="label">Tipo de programação</label><select class="field" name="service_type"><option value="wednesday">Quarta-feira</option><option value="sunday">Domingo — Culto da Família</option><option value="saturday">Sábado — programação anual</option></select>
+        <label class="label">Tema (quarta-feira)</label><input class="field" name="theme" placeholder="Tema do culto">
+        <label class="label" id="departmentLabel">Departamento / grupo</label><input class="field" name="department" placeholder="Departamento responsável pelo louvor ou grupo da programação">
+        <p class="small">Os campos abaixo são opcionais.</p>
+        <label class="label">Obreiros</label><input class="field" name="workers">
+        <label class="label">Portaria</label><input class="field" name="portaria">
+        <label class="label">Direção</label><input class="field" name="direction">
+        <label class="label">Pregação</label><input class="field" name="preaching">
+        <label class="label">Saudação</label><input class="field" name="greeting">
+        <label class="label">Louvor</label><input class="field" name="worship">
+        <button class="btn full">Salvar escala</button>
+      </form>`);
+      const form=document.getElementById('scaleForm');
+      form.service_type.value=activeScaleType;
+      const departmentLabel=document.getElementById('departmentLabel');
+      const departmentInput=form.department;
+      const updateDepartmentLabel=()=>{
+        if(form.service_type.value==='sunday'){
+          departmentLabel.textContent='Departamento que louva no domingo';
+          departmentInput.placeholder='Nome do departamento responsável pelo louvor';
+        } else if(form.service_type.value==='saturday'){
+          departmentLabel.textContent='Departamento da programação de sábado';
+          departmentInput.placeholder='Crianças, Juniores, Jovens, Mulheres...';
+        } else {
+          departmentLabel.textContent='Departamento (opcional)';
+          departmentInput.placeholder='Nome do departamento, se houver';
+        }
+      };
+      form.service_type.onchange=updateDepartmentLabel;
+      updateDepartmentLabel();
+      form.onsubmit=async ev=>{
+        ev.preventDefault(); const f=ev.currentTarget;
+        const payload={service_date:f.service_date.value,service_type:f.service_type.value,theme:f.theme.value.trim(),department:f.department.value.trim(),workers:f.workers.value.trim(),portaria:f.portaria.value.trim(),direction:f.direction.value.trim(),preaching:f.preaching.value.trim(),greeting:f.greeting.value.trim(),worship:f.worship.value.trim()};
+        const editingId=f.id.value;
+        const result = editingId
+          ? await db.from('service_scales').update(payload).eq('id', editingId)
+          : await db.from('service_scales').upsert(payload,{onConflict:'service_date,service_type'});
+        if(result.error) alert(result.error.message); else { activeScaleType=payload.service_type; scales(); }
+      };
+    }
+    const visibleScales=(data||[]).filter(x=>x.service_type===activeScaleType);
+    if(!visibleScales.length){
+      list.innerHTML=card(scaleTypeLabel(activeScaleType),'<p class="muted">Nenhuma escala cadastrada nesta categoria.</p>');
+      return;
+    }
+    list.innerHTML=visibleScales.map(x=>{
+      const details=[['Obreiros',x.workers],['Portaria',x.portaria],['Direção',x.direction],['Pregação',x.preaching],['Saudação',x.greeting],['Louvor',x.worship]].filter(a=>a[1]).map(a=>`<p><b>${a[0]}:</b> ${esc(a[1])}</p>`).join('');
+      const extra=x.department?`<p><b>Departamento:</b> ${esc(x.department)}</p>`:'';
+      const theme=x.service_type==='sunday'?'Culto da Família':(x.theme?`<p><b>Tema:</b> ${esc(x.theme)}</p>`:'');
+      const actions=isAdmin()?`<div class="scale-actions"><button class="btn" data-edit-scale="${x.id}">Editar escala</button> <button class="btn danger" data-delete-scale="${x.id}">Excluir escala</button></div>`:'';
+      return card(scaleTypeLabel(x.service_type),`<p><b>Data:</b> ${dateOnly(x.service_date)}</p>${theme}${extra}${details}${actions}`);
     }).join('');
-
-  } catch (e) {
-    list.innerHTML = msg(
-      'Não foi possível carregar as escalas. ' + e.message,
-      'error'
-    );
+    document.querySelectorAll('[data-edit-scale]').forEach(b=>b.onclick=()=>{
+      if(!isAdmin()) return;
+      const x=data.find(row=>row.id===b.dataset.editScale);
+      const f=document.getElementById('scaleForm');
+      if(!x || !f) return;
+      f.id.value=x.id;
+      f.service_date.value=x.service_date;
+      f.service_type.value=x.service_type;
+      f.theme.value=x.theme||'';
+      f.department.value=x.department||'';
+      f.workers.value=x.workers||'';
+      f.portaria.value=x.portaria||'';
+      f.direction.value=x.direction||'';
+      f.preaching.value=x.preaching||'';
+      f.greeting.value=x.greeting||'';
+      f.worship.value=x.worship||'';
+      document.getElementById('scaleFormTitle').textContent='Editar escala';
+      f.querySelector('button[type="submit"],button:not([type])').textContent='Salvar alterações';
+      f.scrollIntoView({behavior:'smooth',block:'start'});
+    });
+    document.querySelectorAll('[data-delete-scale]').forEach(b=>b.onclick=async()=>{
+      if(confirm('Excluir esta escala?')){const {error}=await db.from('service_scales').delete().eq('id',b.dataset.deleteScale);if(error)alert(error.message);else scales();}
+    });
   }
-}
+  async function account() {
+    if(!currentUser) {
+      view.innerHTML=`<h2 class="heading">Entrar / criar conta</h2><p class="muted">Use seu e-mail para acessar os recursos de membro.</p><div class="tabs"><button id="tabLogin" class="active">Entrar</button><button id="tabSignup">Criar conta</button></div><form id="authForm"><div id="nameWrap" class="hidden"><label class="label">Nome completo</label><input class="field" name="name" autocomplete="name"></div><label class="label">E-mail</label><input class="field" type="email" name="email" required autocomplete="email"><label class="label">Senha</label><input class="field" type="password" name="password" required minlength="6" autocomplete="current-password"><button class="btn full" id="authSubmit">Entrar</button></form><div id="authResult"></div>`;
+      let mode='login'; const setMode=m=>{mode=m;document.getElementById('tabLogin').classList.toggle('active',m==='login');document.getElementById('tabSignup').classList.toggle('active',m==='signup');document.getElementById('nameWrap').classList.toggle('hidden',m!=='signup');document.getElementById('authSubmit').textContent=m==='login'?'Entrar':'Criar conta';};
+      document.getElementById('tabLogin').onclick=()=>setMode('login');document.getElementById('tabSignup').onclick=()=>setMode('signup');
+      document.getElementById('authForm').onsubmit=async ev=>{ev.preventDefault();const f=ev.currentTarget;const email=f.email.value.trim(),password=f.password.value;let result;
+        if(mode==='login') result=await db.auth.signInWithPassword({email,password});
+        else result=await db.auth.signUp({email,password,options:{data:{full_name:f.name.value.trim()}}});
+        document.getElementById('authResult').innerHTML=result.error?msg(result.error.message,'error'):msg(mode==='login'?'Login realizado.':'Cadastro enviado. Se a confirmação de e-mail estiver ativa, confirme sua mensagem para entrar.','success');
+        if(!result.error&&mode==='login'){await loadProfile();account();}
+      };
+      return;
+    }
+    await loadProfile();
+    view.innerHTML=`<h2 class="heading">Minha conta</h2>${card(profile?.full_name||currentUser.email,`<p class="muted">${esc(currentUser.email)}</p><span class="tag">${esc(profile?.role||'member')}</span>`)}${isAdmin()?`<button class="btn full" onclick="window.agapeGo('admin')">Painel da liderança</button>`:''}<button class="btn alt full" style="margin-top:10px" id="logout">Sair da conta</button><div id="accountResult"></div>`;
+    document.getElementById('logout').onclick=async()=>{await db.auth.signOut();await loadProfile();account();};
+  }
+  async function admin() {
+    if(!currentUser||!isAdmin()){view.innerHTML=`<h2 class="heading">Área da liderança</h2>${msg('Acesso restrito ao pastor e secretário. Entre com uma conta autorizada.','error')}<button class="btn" onclick="window.agapeGo('account')">Ir para minha conta</button>`;return;}
+    view.innerHTML=`<h2 class="heading">Painel da liderança</h2><p class="muted">Gerencie a agenda, os avisos e os pedidos de oração.</p><div class="tabs"><button data-admin="events" class="${adminTab==='events'?'active':''}">Eventos</button><button data-admin="notices" class="${adminTab==='notices'?'active':''}">Avisos</button><button data-admin="prayers" class="${adminTab==='prayers'?'active':''}">Orações</button><button data-admin="programs" class="${adminTab==='programs'?'active':''}">Programações</button><button data-admin="records" class="${adminTab==='records'?'active':''}">Registros</button></div><div id="adminBody">${msg('Carregando...')}</div>`;
+    document.querySelectorAll('[data-admin]').forEach(b=>b.onclick=()=>{adminTab=b.dataset.admin;admin();});
+    const body=document.getElementById('adminBody');
+    if(adminTab==='events') {
+      const {data,error}=await db.from('events').select('id,title,description,event_date,location,published').order('event_date',{ascending:false}).limit(100);
+      if(error){body.innerHTML=msg(error.message,'error');return;}
+      body.innerHTML=`<form id="eventForm" class="card"><h3>Novo evento</h3><label class="label">Título</label><input class="field" name="title" required><label class="label">Descrição</label><textarea class="field" name="description" rows="2"></textarea><label class="label">Data e hora</label><input class="field" type="datetime-local" name="event_date" required><label class="label">Local</label><input class="field" name="location"><label><input type="checkbox" name="published"> Publicar agora</label><button class="btn full" style="margin-top:12px">Salvar evento</button></form>${(data||[]).map(x=>card(x.title,`<p>${esc(x.description||'')}</p><div class="meta">${dateFmt(x.event_date)} · ${esc(x.location||'')}</div><div class="row"><span class="tag">${x.published?'Publicado':'Rascunho'}</span><button class="btn danger" data-delete-event="${x.id}">Excluir</button></div>`)).join('')}`;
+      document.getElementById('eventForm').onsubmit=async ev=>{ev.preventDefault();const f=ev.currentTarget;const {error}=await db.from('events').insert({title:f.title.value.trim(),description:f.description.value.trim(),event_date:new Date(f.event_date.value).toISOString(),location:f.location.value.trim(),published:f.published.checked});if(error)alert(error.message);else admin();};
+      document.querySelectorAll('[data-delete-event]').forEach(b=>b.onclick=async()=>{if(confirm('Excluir este evento?')){const {error}=await db.from('events').delete().eq('id',b.dataset.deleteEvent);if(error)alert(error.message);else admin();}});
+    } else if(adminTab==='notices') {
+      const {data,error}=await db.from('notices').select('id,title,body,published,created_at').order('created_at',{ascending:false}).limit(100);
+      if(error){body.innerHTML=msg(error.message,'error');return;}
+      body.innerHTML=`<form id="noticeForm" class="card"><h3>Novo aviso</h3><label class="label">Título</label><input class="field" name="title" required><label class="label">Mensagem</label><textarea class="field" name="body" rows="4" required></textarea><label><input type="checkbox" name="published"> Publicar agora</label><button class="btn full" style="margin-top:12px">Salvar aviso</button></form>${(data||[]).map(x=>card(x.title,`<p>${esc(x.body)}</p><div class="row"><span class="tag">${x.published?'Publicado':'Rascunho'}</span><button class="btn danger" data-delete-notice="${x.id}">Excluir</button></div>`)).join('')}`;
+      document.getElementById('noticeForm').onsubmit=async ev=>{ev.preventDefault();const f=ev.currentTarget;const {error}=await db.from('notices').insert({title:f.title.value.trim(),body:f.body.value.trim(),published:f.published.checked});if(error)alert(error.message);else admin();};
+      document.querySelectorAll('[data-delete-notice]').forEach(b=>b.onclick=async()=>{if(confirm('Excluir este aviso?')){const {error}=await db.from('notices').delete().eq('id',b.dataset.deleteNotice);if(error)alert(error.message);else admin();}});
+    } else if(adminTab==='programs') {
+      const {data,error}=await db.from('public_programs').select('id,program_type,program_date,program_time,title,department,location,observations,published').order('program_date',{ascending:false}).limit(200);
+      if(error){body.innerHTML=msg(error.message,'error');return;}
+      body.innerHTML=`<form id="programForm" class="card"><h3 id="programFormTitle">Nova programação</h3><input type="hidden" name="id"><label class="label">Tipo</label><select class="field" name="program_type" required><option value="saturday">Programação de sábado</option><option value="wednesday">Culto de quarta</option><option value="sunday">Culto de domingo</option></select><label class="label">Data</label><input class="field" type="date" name="program_date" required><label class="label">Horário</label><input class="field" type="time" name="program_time" required><label class="label">Programação</label><input class="field" name="title" required placeholder="Ex.: Culto, encontro, ensaio"><label class="label">Departamento</label><input class="field" name="department" placeholder="Departamento responsável"><label class="label">Local</label><input class="field" name="location" required placeholder="Local da programação"><label class="label">Observações</label><textarea class="field" name="observations" rows="3" placeholder="Informações adicionais (opcional)"></textarea><label><input type="checkbox" name="published" checked> Publicar para os membros</label><button class="btn full" style="margin-top:12px">Salvar programação</button></form><div id="programAdminList"></div>`;
+      const form=document.getElementById('programForm');
+      form.onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(form);const id=String(fd.get('id')||'');const payload={program_type:fd.get('program_type'),program_date:fd.get('program_date'),program_time:fd.get('program_time'),title:String(fd.get('title')).trim(),department:String(fd.get('department')||'').trim(),location:String(fd.get('location')).trim(),observations:String(fd.get('observations')||'').trim(),published:fd.get('published')==='on'};const result=id?await db.from('public_programs').update(payload).eq('id',id):await db.from('public_programs').insert(payload);if(result.error)alert(result.error.message);else admin();};
+      const items=document.getElementById('programAdminList');
+      items.innerHTML=(data||[]).map(x=>card(`${programTypes[x.program_type]} — ${x.title}`,`<p><b>Departamento:</b> ${esc(x.department||'—')}</p><p><b>Local:</b> ${esc(x.location||'—')}</p><div class="row"><span class="tag">${x.published?'Publicado':'Rascunho'}</span><div><button class="btn alt" data-edit-program="${x.id}">Editar</button> <button class="btn danger" data-delete-program="${x.id}">Excluir</button></div></div>`,`${dateOnly(x.program_date)} · ${esc(x.program_time||'')}`)).join('')||card('Programações','<p class="muted">Nenhuma programação cadastrada.</p>');
+      document.querySelectorAll('[data-edit-program]').forEach(b=>b.onclick=()=>{const x=data.find(v=>v.id===b.dataset.editProgram);if(!x)return;for(const k of ['id','program_type','program_date','program_time','title','department','location','observations'])form.elements[k].value=x[k]||'';form.elements.published.checked=!!x.published;document.getElementById('programFormTitle').textContent='Editar programação';form.scrollIntoView({behavior:'smooth'});});
+      document.querySelectorAll('[data-delete-program]').forEach(b=>b.onclick=async()=>{if(confirm('Excluir esta programação?')){const {error}=await db.from('public_programs').delete().eq('id',b.dataset.deleteProgram);if(error)alert(error.message);else admin();}});
+    } else if(adminTab==='records') {
+      body.innerHTML=`<form id="recordForm" class="card"><h3>Adicionar fotos e vídeos</h3><label class="label">Nome do culto ou evento</label><input class="field" name="title" required placeholder="Ex.: Culto de Santa Ceia"><label class="label">Data do culto</label><input class="field" type="date" name="event_date" required><label class="label">Descrição (opcional)</label><textarea class="field" name="description" rows="2" placeholder="Descreva este registro"></textarea><label class="label">Selecionar fotos ou vídeos</label><input class="field" type="file" name="files" accept="image/*,video/*" multiple required><p class="small">Selecione vários arquivos de uma vez. Recomendamos vídeos curtos e arquivos de até 100 MB cada.</p><button class="btn full">Enviar e publicar registros</button></form><div id="recordAdminList">${msg('Carregando registros...')}</div><div id="recordResult"></div>`;
+      const form=document.getElementById('recordForm');
+      form.onsubmit=async ev=>{
+        ev.preventDefault();
+        const files=Array.from(form.elements.files.files||[]);
+        const resultBox=document.getElementById('recordResult');
+        if(!files.length)return;
+        if(files.some(file=>file.size>100*1024*1024)){resultBox.innerHTML=msg('Cada arquivo precisa ter até 100 MB.','error');return;}
+        const submit=form.querySelector('button[type="submit"],button:not([type])');submit.disabled=true;submit.textContent='Enviando arquivos...';
+        let failures=[];
+        for(const file of files){
+          const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+          const path=`${currentUser.id}/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+          const upload=await db.storage.from('culto-registros').upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type||'application/octet-stream'});
+          if(upload.error){failures.push(`${file.name}: ${upload.error.message}`);continue;}
+          const mediaType=file.type.startsWith('video/')?'video':'image';
+          const saved=await db.from('culto_records').insert({title:form.elements.title.value.trim(),description:form.elements.description.value.trim(),event_date:form.elements.event_date.value,file_path:path,file_name:file.name,mime_type:file.type,media_type:mediaType,published:true,created_by:currentUser.id});
+          if(saved.error){failures.push(`${file.name}: ${saved.error.message}`);await db.storage.from('culto-registros').remove([path]);}
+        }
+        resultBox.innerHTML=failures.length?msg('Alguns arquivos não foram enviados: '+failures.join(' | '),'error'):msg('Registros publicados com sucesso! Os membros já podem visualizar e baixar.','success');
+        form.reset();submit.disabled=false;submit.textContent='Enviar e publicar registros';await admin();const resultAfter=document.getElementById('recordResult');if(resultAfter)resultAfter.innerHTML=failures.length?msg('Envio concluído com falhas: '+failures.join(' | '),'error'):msg('Registros publicados com sucesso! Os membros já podem visualizar e baixar.','success');
+      };
+      const {data,error}=await db.from('culto_records').select('id,title,event_date,file_name,media_type,published').order('event_date',{ascending:false}).limit(100);
+      const list=document.getElementById('recordAdminList');
+      if(error){list.innerHTML=msg(error.message,'error');return;}
+      list.innerHTML=(data||[]).map(x=>card(x.title,`<p>${esc(x.file_name)} · ${x.media_type==='video'?'Vídeo':'Foto'}</p><div class="row"><span class="tag">${x.published?'Publicado':'Rascunho'}</span><button class="btn danger" data-delete-record="${x.id}">Excluir</button></div>`,dateOnly(x.event_date))).join('')||card('Registros','<p class="muted">Nenhum registro enviado ainda.</p>');
+      document.querySelectorAll('[data-delete-record]').forEach(b=>b.onclick=async()=>{
+        if(!confirm('Excluir este registro?'))return;
+        const {data:row}=await db.from('culto_records').select('file_path').eq('id',b.dataset.deleteRecord).maybeSingle();
+        if(row?.file_path)await db.storage.from('culto-registros').remove([row.file_path]);
+        const {error}=await db.from('culto_records').delete().eq('id',b.dataset.deleteRecord);
+        if(error)alert(error.message);else admin();
+      });
+    } else {
+      const {data,error}=await db.from('prayer_requests').select('id,user_id,request,created_at').order('created_at',{ascending:false}).limit(100);
+      if(error){body.innerHTML=msg(error.message,'error');return;}
+      body.innerHTML=(data||[]).length?(data||[]).map(x=>card('Pedido de oração',`<p>${esc(x.request)}</p><div class="meta">Enviado em ${dateFmt(x.created_at)}</div><button class="btn danger" data-delete-prayer="${x.id}">Excluir</button>`)).join(''):card('Pedidos de oração','<p class="muted">Nenhum pedido recebido.</p>');
+      document.querySelectorAll('[data-delete-prayer]').forEach(b=>b.onclick=async()=>{if(confirm('Excluir este pedido?')){const {error}=await db.from('prayer_requests').delete().eq('id',b.dataset.deletePrayer);if(error)alert(error.message);else admin();}});
+    }
+  }
+  async function go(p){page=p;document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===p));if(p==='home')return home();if(p==='agenda')return agenda();if(p==='notices')return notices();if(p==='prayer')return prayer();if(p==='scales')return scales();if(p==='program-saturday')return publicPrograms('saturday');if(p==='program-wednesday')return publicPrograms('wednesday');if(p==='program-sunday')return publicPrograms('sunday');if(p==='records')return records();if(p==='account')return account();if(p==='admin')return admin();}
+  window.agapeGo=go;
+  document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.page));
+  async function start(){if(!clientReady){view.innerHTML=msg('Não foi possível iniciar a conexão com o Supabase.','error');return;}await loadProfile();await home();}
+  db?.auth.onAuthStateChange(async()=>{await loadProfile();if(page==='account')account();});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  start();
+})();
+</script>
+</body></html>
