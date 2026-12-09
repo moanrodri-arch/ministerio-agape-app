@@ -11,14 +11,14 @@
 :root{--bg:#f7f3ed;--paper:#fffdfa;--ink:#24180f;--brown:#28170d;--gold:#e99522;--muted:#77736d;--line:#eadfce;--red:#a43d2c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}.app{max-width:760px;margin:auto;min-height:100vh;padding-bottom:86px}
 header{background:linear-gradient(130deg,#100905,#4b260e 70%,#8b4b12);color:white;padding:22px 20px 27px;border-radius:0 0 26px 26px}
-.brand{display:flex;align-items:center;gap:12px}.brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:13px;padding:3px}.brand strong{color:#ffc45c;letter-spacing:.1em;font-size:13px}.brand small{display:block;color:#e8d9c9;font-size:11px}.hero{margin-top:23px}.hero small{color:#ffc45c;font-weight:800;letter-spacing:.14em}.hero h1{font-size:28px;line-height:1.12;margin:8px 0}.hero p{margin:0;color:#eadfd4;font-size:13px}
+.brand{display:flex;align-items:center;gap:12px}.brand img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:13px;padding:3px}.brand strong{color:#ffc45c;letter-spacing:.1em;font-size:13px}.brand small{display:block;color:#e8d9c9;font-size:11px}.brand .member-greeting{display:block;color:#ffc45c;font-size:11px;font-weight:700;margin-top:4px}.hero{margin-top:23px}.hero small{color:#ffc45c;font-weight:800;letter-spacing:.14em}.hero h1{font-size:28px;line-height:1.12;margin:8px 0}.hero p{margin:0;color:#eadfd4;font-size:13px}
 main{padding:20px 16px}.heading{font-size:20px;color:var(--brown);margin:4px 0 13px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.program-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}.program-tile{min-height:112px;padding:12px 8px;text-align:center}.program-tile .ico{font-size:24px}.program-tile b{font-size:13px;line-height:1.25}.program-tile small{display:block;margin-top:5px;font-size:11px}.tile,.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:15px}.tile{text-align:left;min-height:105px}.tile .ico{font-size:23px;color:var(--gold)}.tile b{display:block;color:var(--brown);margin-top:7px}.tile small{color:var(--muted)}.card{margin:10px 0}.card h3{margin:0 0 5px;color:var(--brown);font-size:16px}.meta{font-size:12px;color:var(--muted);margin-bottom:7px}.btn{border:0;border-radius:11px;background:linear-gradient(120deg,#e99522,#ffc45c);padding:12px 15px;font-weight:750;color:#291707}.btn.alt{background:#fff0dc;border:1px solid #efd4ae}.btn.danger{background:#fae7e2;color:#8c2f20}.btn.full{width:100%}.field{display:block;width:100%;padding:12px;border:1px solid #ddd2c4;border-radius:10px;background:white;margin:6px 0 13px;font:inherit}.label{font-size:12px;font-weight:700;color:#61574d}.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(760px,100%);display:flex;justify-content:space-around;background:#fffdfaee;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:9px 3px calc(9px + env(safe-area-inset-bottom));z-index:5}.nav button{border:0;background:none;color:#777;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:2px}.nav button strong{font-size:20px}.nav button.active{color:#b96812;font-weight:800}.hidden{display:none!important}.notice{background:#fff2df;border-left:3px solid var(--gold);padding:10px;border-radius:8px;margin:10px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{background:#fff0d8;color:#8d4c0b;border-radius:30px;padding:3px 9px;font-size:10px;font-weight:800}.error{background:#fae7e2;color:#8c2f20;padding:10px;border-radius:9px;margin:10px 0}.success{background:#e6f3e9;color:#23653a;padding:10px;border-radius:9px;margin:10px 0}.verse{background:linear-gradient(130deg,#170d07,#60300f);color:#fff;border:0}.verse h3{color:#ffc45c}.verse p{color:#f4e8da}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tabs button{border:1px solid var(--line);background:#fff;border-radius:30px;padding:8px 12px}.tabs button.active{background:#3b210f;color:white}.small{font-size:11px;color:var(--muted)}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <div class="brand"><img src="assets/logo.jpg" alt="Ministério Ágape"><div><strong>MINISTÉRIO ÁGAPE</strong><small>Igreja Evangélica de Jesus Cristo</small></div></div>
+  <div class="brand"><img src="assets/logo.jpg" alt="Ministério Ágape"><div><strong>MINISTÉRIO ÁGAPE</strong><small>Igreja Evangélica de Jesus Cristo</small><small id="memberGreeting" class="member-greeting" aria-live="polite" hidden></small></div></div>
   <div class="hero"><small>AMOR QUE TRANSFORMA VIDAS</small><h1>Uma igreja, uma família,<br>um propósito.</h1><p>Bem-vindo à nossa comunidade!</p></div>
 </header>
 <main id="view" aria-live="polite"></main>
@@ -53,6 +53,15 @@ main{padding:20px 16px}.heading{font-size:20px;color:var(--brown);margin:4px 0 1
     document.getElementById('scalesNav')?.classList.toggle('hidden', !canViewScales());
   }
 
+  function refreshMemberGreeting() {
+    const greeting = document.getElementById('memberGreeting');
+    if (!greeting) return;
+    const fullName = profile?.full_name || currentUser?.user_metadata?.full_name || currentUser?.user_metadata?.name || '';
+    const firstName = String(fullName).trim().split(/\s+/)[0];
+    greeting.textContent = currentUser && firstName ? `Olá, ${firstName}!` : '';
+    greeting.hidden = !(currentUser && firstName);
+  }
+
   async function loadProfile() {
     currentUser = (await db.auth.getUser()).data.user;
     profile = null;
@@ -61,6 +70,7 @@ main{padding:20px 16px}.heading{font-size:20px;color:var(--brown);margin:4px 0 1
       profile = data || null;
     }
     refreshRoleNav();
+    refreshMemberGreeting();
   }
   async function getEvents(limit=10) {
     const {data,error}=await db.from('events').select('id,title,description,event_date,location,published').eq('published',true).order('event_date',{ascending:true}).limit(limit);

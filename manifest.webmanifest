@@ -1,7 +1,7 @@
 {
   "name": "Ministério Ágape",
   "short_name": "Ágape",
-  "version": "10.1.0",
+  "version": "10.2.0",
   "description": "Aplicativo da Igreja Evangélica de Jesus Cristo – Ministério Ágape",
   "start_url": "./",
   "display": "standalone",
